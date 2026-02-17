@@ -6,3 +6,4 @@ Welcome to the joplin-audio-transcriber wiki! This resource contains documentati
 
 - [[Home]] - This page
 - [[Adding-New-Services]] - Guide for adding new transcription services
+- [[Git-Conventions]] - Git commit and branch naming conventions for this project
