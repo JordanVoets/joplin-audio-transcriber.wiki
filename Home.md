@@ -5,3 +5,4 @@ Welcome to the joplin-audio-transcriber wiki! This resource contains documentati
 ## Documentation
 
 - [[Home]] - This page
+- [[Adding-New-Services]] - Guide for adding new transcription services
