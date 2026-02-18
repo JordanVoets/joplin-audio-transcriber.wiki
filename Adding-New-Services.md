@@ -2,55 +2,50 @@
 
 To add a new transcription service to the plugin, follow these steps:
 
-## Step 1: Create the Service Implementation
+## Step 1: Create the API Integration
+
+First, create the connector and request classes for your transcription API. Follow the [Adding New API Integrations](Adding-New-Api-Integrations.md) guide to create:
+
+- A Connector class (e.g., `MyServiceConnector`) in `src/integrations/myservice/`
+- A Request class (e.g., `TranscribeRequest`) for the transcription endpoint
+
+## Step 2: Create the Service Implementation
 
 Create a new TypeScript file in the `src/services/` directory (e.g., `MyServiceTranscriptionService.ts`) that implements the `ITranscriptionService` interface:
 
 ```typescript
 import { ITranscriptionService, TranscriptionServiceConfig } from './ITranscriptionService';
+import { MyServiceConnector } from '../integrations/myservice/MyServiceConnector';
+import { TranscribeRequest } from '../integrations/myservice/TranscribeRequest';
 
 /**
  * My Custom Service implementation of the transcription service.
  */
 export class MyServiceTranscriptionService implements ITranscriptionService {
+	private connector: MyServiceConnector;
 	private readonly config: TranscriptionServiceConfig;
 
 	constructor(config: TranscriptionServiceConfig) {
 		this.config = config;
+		this.connector = new MyServiceConnector(config.apiKey);
 	}
 
 	async transcribe(audioData: Blob, fileName: string, mimeType: string): Promise<string> {
-		// Implement your transcription logic here
-		// Use this.config.apiKey, this.config.model, etc.
+		const response = await this.connector.send(
+			new TranscribeRequest(
+				audioData,
+				fileName,
+				this.config.model,
+				this.config.language
+			)
+		);
 		
-		// Example:
-		const apiEndpoint = 'https://api.myservice.com/transcribe';
-		
-		const formData = new FormData();
-		formData.append('audio', audioData, fileName);
-		formData.append('api_key', this.config.apiKey);
-		
-		if (this.config.model) {
-			formData.append('model', this.config.model);
-		}
-		
-		const response = await fetch(apiEndpoint, {
-			method: 'POST',
-			body: formData,
-		});
-		
-		if (!response.ok) {
-			const errorText = await response.text();
-			throw new Error(`My Service API error: ${errorText}`);
-		}
-		
-		const data = await response.json();
-		return data.transcription;  // Adjust based on your API response
+		return response.data.transcription;
 	}
 }
 ```
 
-## Step 2: Register the Service
+## Step 3: Register the Service
 
 Open `ServiceRegistry.ts` and add your service to the `SERVICES` object:
 
